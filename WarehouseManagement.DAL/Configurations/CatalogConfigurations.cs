@@ -1,3 +1,4 @@
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using WarehouseManagement.DAL.Entities;
@@ -6,53 +7,111 @@ namespace WarehouseManagement.DAL.Configurations;
 
 // Người phụ trách: Thuận
 
+/// <summary>
+/// Cấu hình bảng Categories.
+/// </summary>
 public class CategoryConfiguration : IEntityTypeConfiguration<Category>
 {
     public void Configure(EntityTypeBuilder<Category> builder)
     {
         builder.ToTable("Categories");
+
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Code).HasMaxLength(20).IsRequired();
-        builder.HasIndex(x => x.Code).IsUnique();
-        builder.Property(x => x.Name).HasMaxLength(100).IsRequired();
-        builder.Property(x => x.Description).HasMaxLength(500);
+        builder.Property(x => x.Code)
+            .HasMaxLength(40)
+            .IsRequired();
+
+        builder.HasIndex(x => x.Code)
+            .IsUnique();
+
+        builder.Property(x => x.Name)
+            .HasMaxLength(200)
+            .IsRequired();
+
+        builder.Property(x => x.Description)
+            .HasMaxLength(1000);
     }
 }
 
+/// <summary>
+/// Cấu hình bảng Units.
+/// </summary>
 public class UnitConfiguration : IEntityTypeConfiguration<Unit>
 {
     public void Configure(EntityTypeBuilder<Unit> builder)
     {
         builder.ToTable("Units");
+
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Name).HasMaxLength(50).IsRequired();
-        builder.HasIndex(x => x.Name).IsUnique();
+        builder.Property(x => x.Name)
+            .HasMaxLength(100)
+            .IsRequired();
+
+        builder.HasIndex(x => x.Name)
+            .IsUnique();
     }
 }
 
+/// <summary>
+/// Cấu hình bảng Products.
+/// </summary>
 public class ProductConfiguration : IEntityTypeConfiguration<Product>
 {
     public void Configure(EntityTypeBuilder<Product> builder)
     {
-        // Ràng buộc ở mức database: tồn kho không bao giờ âm (lớp bảo vệ cuối cùng cho phần xuất kho)
-        builder.ToTable("Products", t =>
+        builder.ToTable("Products", table =>
         {
-            t.HasCheckConstraint("CK_Products_Quantity_NonNegative", "[Quantity] >= 0");
-            t.HasCheckConstraint("CK_Products_MinQuantity_NonNegative", "[MinQuantity] >= 0");
+            table.HasCheckConstraint(
+                "CK_Products_Quantity_NonNegative",
+                "[Quantity] >= 0");
+
+            table.HasCheckConstraint(
+                "CK_Products_MinQuantity_NonNegative",
+                "[MinQuantity] >= 0");
+
+            table.HasCheckConstraint(
+                "CK_Products_ImportPrice_NonNegative",
+                "[ImportPrice] >= 0");
+
+            table.HasCheckConstraint(
+                "CK_Products_ExportPrice_NonNegative",
+                "[ExportPrice] >= 0");
         });
+
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Code).HasMaxLength(30).IsRequired();
-        builder.HasIndex(x => x.Code).IsUnique();
-        builder.Property(x => x.Name).HasMaxLength(200).IsRequired();
+        builder.Property(x => x.Code)
+            .HasMaxLength(30)
+            .IsRequired();
 
-        builder.Property(x => x.ImportPrice).HasPrecision(18, 2);
-        builder.Property(x => x.ExportPrice).HasPrecision(18, 2);
+        builder.HasIndex(x => x.Code)
+            .IsUnique();
 
-        // Kiểm tra đồng thời (concurrency)
-        builder.Property(x => x.RowVersion).IsRowVersion();
+        builder.Property(x => x.Name)
+            .HasMaxLength(200)
+            .IsRequired();
+
+        builder.Property(x => x.ImportPrice)
+            .HasPrecision(18, 2)
+            .IsRequired();
+
+        builder.Property(x => x.ExportPrice)
+            .HasPrecision(18, 2)
+            .IsRequired();
+
+        builder.Property(x => x.Quantity)
+            .IsRequired();
+
+        builder.Property(x => x.MinQuantity)
+            .IsRequired();
+
+        builder.Property(x => x.IsActive)
+            .IsRequired();
+
+        builder.Property(x => x.RowVersion)
+            .IsRowVersion();
 
         builder.HasOne(x => x.Category)
             .WithMany(c => c.Products)

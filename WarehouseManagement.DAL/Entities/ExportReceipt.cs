@@ -1,11 +1,11 @@
 namespace WarehouseManagement.DAL.Entities;
 
-// Người phụ trách: Thành (bản nháp)
+// Người phụ trách: Cao Xuân Thành
 public class ExportReceipt
 {
     public int Id { get; set; }
 
-    /// <summary>Số phiếu, ví dụ PX0001.</summary>
+    /// <summary>Số phiếu, ví dụ PX0001. Không được trùng.</summary>
     public string Code { get; set; } = string.Empty;
 
     public DateTime CreatedAt { get; set; } = DateTime.Now;
@@ -16,6 +16,12 @@ public class ExportReceipt
     /// <summary>Người lập phiếu.</summary>
     public int CreatedById { get; set; }
     public User CreatedBy { get; set; } = null!;
+
+    /// <summary>
+    /// false = phiếu nháp (chưa trừ tồn kho, còn sửa / xóa được).
+    /// true  = đã xác nhận, đã trừ khỏi Product.Quantity, không sửa / xóa được nữa.
+    /// </summary>
+    public bool IsConfirmed { get; set; }
 
     public decimal TotalAmount { get; set; }
     public string? Note { get; set; }

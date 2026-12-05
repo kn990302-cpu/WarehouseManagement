@@ -1,0 +1,117 @@
+﻿<Window x:Class="WarehouseManagement.UI.Views.Catalog.AddProductWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Thêm sản phẩm"
+        Height="620"
+        Width="650"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="White">
+
+    <Grid Margin="25">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- TIÊU ĐỀ -->
+        <TextBlock x:Name="txtTitle"
+                   Grid.Row="0"
+                   Text="THÊM SẢN PHẨM"
+                   FontSize="24"
+                   FontWeight="Bold"
+                   Margin="0,0,0,20"/>
+
+        <!-- KHU VỰC NHẬP THÔNG TIN -->
+        <ScrollViewer Grid.Row="1"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+
+            <StackPanel>
+
+                <!-- MÃ SẢN PHẨM -->
+                <TextBlock Text="Mã sản phẩm"/>
+                <TextBox x:Name="txtCode"
+                         Height="35"
+                         Padding="8,5"
+                         Margin="0,5,0,12"/>
+
+                <!-- TÊN SẢN PHẨM -->
+                <TextBlock Text="Tên sản phẩm"/>
+                <TextBox x:Name="txtName"
+                         Height="35"
+                         Padding="8,5"
+                         Margin="0,5,0,12"/>
+
+                <!-- DANH MỤC -->
+                <TextBlock Text="Danh mục"/>
+                <ComboBox x:Name="cboCategory"
+                          Height="35"
+                          Padding="8,5"
+                          Margin="0,5,0,12"
+                          DisplayMemberPath="Name"
+                          SelectedValuePath="Id"/>
+
+                <!-- ĐƠN VỊ TÍNH -->
+                <TextBlock Text="Đơn vị tính"/>
+                <ComboBox x:Name="cboUnit"
+                          Height="35"
+                          Padding="8,5"
+                          Margin="0,5,0,12"
+                          DisplayMemberPath="Name"
+                          SelectedValuePath="Id"/>
+
+                <!-- GIÁ NHẬP -->
+                <TextBlock Text="Giá nhập"/>
+                <TextBox x:Name="txtImportPrice"
+                         Height="35"
+                         Padding="8,5"
+                         Margin="0,5,0,12"/>
+
+                <!-- GIÁ XUẤT -->
+                <TextBlock Text="Giá xuất"/>
+                <TextBox x:Name="txtExportPrice"
+                         Height="35"
+                         Padding="8,5"
+                         Margin="0,5,0,12"/>
+
+                <!-- ĐỊNH MỨC TỒN KHO -->
+                <TextBlock Text="Định mức tồn kho"/>
+                <TextBox x:Name="txtMinQuantity"
+                         Height="35"
+                         Padding="8,5"
+                         Margin="0,5,0,12"/>
+
+            </StackPanel>
+
+        </ScrollViewer>
+
+        <!-- CÁC NÚT CHỨC NĂNG -->
+        <StackPanel Grid.Row="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,15,0,0">
+
+            <Button Content="Hủy"
+                    Width="100"
+                    Height="38"
+                    Margin="0,0,10,0"
+                    IsCancel="True"
+                    Cursor="Hand"/>
+
+            <Button Content="Lưu sản phẩm"
+                    Width="130"
+                    Height="38"
+                    Background="#2563EB"
+                    Foreground="White"
+                    FontWeight="SemiBold"
+                    Click="BtnSave_Click"
+                    Cursor="Hand"/>
+
+        </StackPanel>
+
+    </Grid>
+
+</Window>

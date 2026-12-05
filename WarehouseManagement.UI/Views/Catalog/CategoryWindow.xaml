@@ -1,0 +1,87 @@
+<Window x:Class="WarehouseManagement.UI.Views.Catalog.CategoryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="Loại hàng"
+        Height="560" Width="900"
+        WindowStartupLocation="CenterOwner"
+        Loaded="Window_Loaded">
+    <!-- Người phụ trách: Võ Văn Thuận -->
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="320" />
+        </Grid.ColumnDefinitions>
+
+        <TextBlock Grid.ColumnSpan="2"
+                   Text="Quản lý loại hàng (danh mục)"
+                   Margin="0,0,0,12"
+                   FontSize="22" FontWeight="SemiBold" />
+
+        <!-- Danh sách -->
+        <materialDesign:Card Grid.Row="1" Padding="12" Margin="0,0,12,0">
+            <DataGrid x:Name="CategoryGrid"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      CanUserAddRows="False"
+                      SelectionMode="Single"
+                      SelectionChanged="CategoryGrid_SelectionChanged">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Mã" Binding="{Binding Code}" />
+                    <DataGridTextColumn Header="Tên loại hàng" Binding="{Binding Name}" Width="*" />
+                    <DataGridTextColumn Header="Mô tả" Binding="{Binding Description}" Width="*" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </materialDesign:Card>
+
+        <!-- Form thêm / sửa -->
+        <materialDesign:Card Grid.Row="1" Grid.Column="1" Padding="16" VerticalAlignment="Top">
+            <StackPanel>
+                <TextBlock x:Name="FormTitle"
+                           Text="Thêm loại hàng mới"
+                           Margin="0,0,0,16"
+                           FontSize="16" FontWeight="SemiBold" />
+
+                <TextBox x:Name="CodeBox"
+                         Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                         materialDesign:HintAssist.Hint="Mã loại hàng (vd: DM01)"
+                         MaxLength="40"
+                         Margin="0,0,0,12" />
+
+                <TextBox x:Name="NameBox"
+                         Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                         materialDesign:HintAssist.Hint="Tên loại hàng"
+                         MaxLength="200"
+                         Margin="0,0,0,12" />
+
+                <TextBox x:Name="DescriptionBox"
+                         Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                         materialDesign:HintAssist.Hint="Mô tả (không bắt buộc)"
+                         MaxLength="1000"
+                         TextWrapping="Wrap"
+                         AcceptsReturn="True"
+                         Height="90"
+                         Margin="0,0,0,12" />
+
+                <TextBlock x:Name="MessageText" Margin="0,0,0,12" TextWrapping="Wrap" />
+
+                <UniformGrid Columns="2">
+                    <Button Content="LƯU" Margin="0,0,4,8" Click="SaveButton_Click" />
+                    <Button Content="LÀM MỚI" Margin="4,0,0,8"
+                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            Click="NewButton_Click" />
+                    <Button x:Name="DeleteButton" Content="XÓA" Margin="0,0,4,0"
+                            IsEnabled="False"
+                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            Click="DeleteButton_Click" />
+                    <Button Content="ĐÓNG" Margin="4,0,0,0" IsCancel="True"
+                            Style="{StaticResource MaterialDesignOutlinedButton}" />
+                </UniformGrid>
+            </StackPanel>
+        </materialDesign:Card>
+    </Grid>
+</Window>

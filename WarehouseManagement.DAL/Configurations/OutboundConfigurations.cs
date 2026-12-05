@@ -4,7 +4,7 @@ using WarehouseManagement.DAL.Entities;
 
 namespace WarehouseManagement.DAL.Configurations;
 
-// Người phụ trách: Thành
+// Người phụ trách: Cao Xuân Thành
 
 public class CustomerConfiguration : IEntityTypeConfiguration<Customer>
 {

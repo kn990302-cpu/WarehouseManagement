@@ -1,19 +1,227 @@
 <UserControl x:Class="WarehouseManagement.UI.Views.Inbound.ImportReceiptView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
-    <!--
-        Người phụ trách: Vương Quốc Đức
-        Đây là màn hình tạm. Hãy thay toàn bộ nội dung bên trong UserControl bằng giao diện của bạn.
-        KHÔNG đổi x:Class và tên file, vì menu bên trái đã gọi sẵn class này.
-    -->
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             Loaded="UserControl_Loaded">
+    <!-- Người phụ trách: Vương Quốc Đức -->
     <Grid Margin="24">
-        <materialDesign:Card Padding="24" VerticalAlignment="Top">
-            <StackPanel>
-                <TextBlock Text="Nhập kho" FontSize="24" FontWeight="SemiBold" />
-                <TextBlock Margin="0,8,0,0" Opacity="0.7" Text="Phụ trách: Vương Quốc Đức" />
-                <TextBlock Margin="0,16,0,0" TextWrapping="Wrap" Text="Cần làm: Lập phiếu nhập (Master-Detail). Lưu phiếu qua ImportService.ConfirmImport() dùng Transaction." />
-            </StackPanel>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="460" />
+        </Grid.ColumnDefinitions>
+
+        <TextBlock Grid.ColumnSpan="2"
+                   Text="Nhập kho"
+                   Margin="0,0,0,8"
+                   FontSize="24" FontWeight="SemiBold" />
+
+        <!-- Thông báo kết quả chung cho cả màn hình -->
+        <TextBlock x:Name="MessageText"
+                   Grid.Row="1" Grid.ColumnSpan="2"
+                   Margin="0,0,0,12"
+                   TextWrapping="Wrap" />
+
+        <!-- ===== Bên trái: danh sách phiếu nhập + chi tiết phiếu đang chọn ===== -->
+        <materialDesign:Card Grid.Row="2" Padding="16" Margin="0,0,16,0">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <Button DockPanel.Dock="Right"
+                            Content="TÌM"
+                            Margin="8,0,0,0"
+                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            Click="SearchButton_Click" />
+                    <TextBox x:Name="SearchBox"
+                             materialDesign:HintAssist.Hint="Tìm theo số phiếu hoặc nhà cung cấp"
+                             KeyDown="SearchBox_KeyDown" />
+                </DockPanel>
+
+                <!-- Bộ lọc: khoảng ngày + trạng thái -->
+                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <DatePicker x:Name="FromDatePicker"
+                                Width="140"
+                                Margin="0,0,12,0"
+                                materialDesign:HintAssist.Hint="Từ ngày" />
+                    <DatePicker x:Name="ToDatePicker"
+                                Width="140"
+                                Margin="0,0,12,0"
+                                materialDesign:HintAssist.Hint="Đến ngày" />
+                    <ComboBox x:Name="StatusFilterBox"
+                              Width="150"
+                              Margin="0,0,12,0"
+                              materialDesign:HintAssist.Hint="Trạng thái" />
+                    <Button Content="LỌC"
+                            Margin="0,0,8,0"
+                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            Click="SearchButton_Click" />
+                    <Button Content="BỎ LỌC"
+                            Style="{StaticResource MaterialDesignFlatButton}"
+                            Click="ClearFilterButton_Click" />
+                </WrapPanel>
+
+                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <Button x:Name="ConfirmButton"
+                            Content="XÁC NHẬN NHẬP KHO"
+                            Margin="0,0,8,0"
+                            IsEnabled="False"
+                            Click="ConfirmButton_Click" />
+                    <Button x:Name="EditDraftButton"
+                            Content="SỬA PHIẾU NHÁP"
+                            Margin="0,0,8,0"
+                            IsEnabled="False"
+                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            Click="EditDraftButton_Click" />
+                    <Button x:Name="DeleteDraftButton"
+                            Content="XÓA PHIẾU NHÁP"
+                            Margin="0,0,8,0"
+                            IsEnabled="False"
+                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            Click="DeleteDraftButton_Click" />
+                    <Button Content="LÀM MỚI"
+                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            Click="ReloadButton_Click" />
+                </WrapPanel>
+
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <DataGrid x:Name="ReceiptGrid"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              SelectionMode="Single"
+                              SelectionChanged="ReceiptGrid_SelectionChanged">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Số phiếu" Binding="{Binding Code}" />
+                            <DataGridTextColumn Header="Ngày nhập" Binding="{Binding CreatedAt, StringFormat={}{0:dd/MM/yyyy}}" />
+                            <DataGridTextColumn Header="Nhà cung cấp" Binding="{Binding SupplierName}" Width="*" />
+                            <DataGridTextColumn Header="Người lập" Binding="{Binding CreatedByName}" />
+                            <DataGridTextColumn Header="Tổng tiền" Binding="{Binding TotalAmount, StringFormat={}{0:N0}}" />
+                            <DataGridTextColumn Header="Trạng thái" Binding="{Binding StatusText}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Thống kê nhanh theo bộ lọc hiện tại -->
+                    <TextBlock x:Name="SummaryText"
+                               Grid.Row="1"
+                               Margin="0,8,0,0"
+                               Opacity="0.75" />
+
+                    <TextBlock x:Name="DetailTitle"
+                               Grid.Row="2"
+                               Text="Chọn một phiếu để xem chi tiết"
+                               Margin="0,12,0,8"
+                               FontWeight="SemiBold" />
+
+                    <DataGrid x:Name="DetailGrid"
+                              Grid.Row="3"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Mã hàng" Binding="{Binding ProductCode}" />
+                            <DataGridTextColumn Header="Tên hàng" Binding="{Binding ProductName}" Width="*" />
+                            <DataGridTextColumn Header="ĐVT" Binding="{Binding UnitName}" />
+                            <DataGridTextColumn Header="Số lượng" Binding="{Binding Quantity}" />
+                            <DataGridTextColumn Header="Đơn giá" Binding="{Binding UnitPrice, StringFormat={}{0:N0}}" />
+                            <DataGridTextColumn Header="Thành tiền" Binding="{Binding Amount, StringFormat={}{0:N0}}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </DockPanel>
+        </materialDesign:Card>
+
+        <!-- ===== Bên phải: lập phiếu nhập mới (lưu nháp) ===== -->
+        <materialDesign:Card Grid.Row="2" Grid.Column="1" Padding="16">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <TextBlock x:Name="DraftTitle"
+                           Text="Lập phiếu nhập mới"
+                           Margin="0,0,0,16"
+                           FontSize="16" FontWeight="SemiBold" />
+
+                <ComboBox x:Name="SupplierBox"
+                          Grid.Row="1"
+                          Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                          materialDesign:HintAssist.Hint="Nhà cung cấp"
+                          DisplayMemberPath="Display"
+                          SelectedValuePath="Id"
+                          Margin="0,0,0,12" />
+
+                <DatePicker x:Name="ImportDate"
+                            Grid.Row="2"
+                            Style="{StaticResource MaterialDesignOutlinedDatePicker}"
+                            materialDesign:HintAssist.Hint="Ngày nhập"
+                            Margin="0,0,0,12" />
+
+                <TextBox x:Name="NoteBox"
+                         Grid.Row="3"
+                         Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                         materialDesign:HintAssist.Hint="Ghi chú (không bắt buộc)"
+                         MaxLength="500"
+                         Margin="0,0,0,12" />
+
+                <WrapPanel Grid.Row="4" Margin="0,0,0,8">
+                    <Button Content="CHỌN HÀNG"
+                            Margin="0,0,8,0"
+                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            Click="PickButton_Click" />
+                    <Button Content="XÓA DÒNG"
+                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            Click="RemoveLineButton_Click" />
+                </WrapPanel>
+
+                <DataGrid x:Name="LineGrid"
+                          Grid.Row="5"
+                          MinHeight="160"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False"
+                          SelectionMode="Single">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Hàng hóa" Binding="{Binding ProductName}" Width="*" />
+                        <DataGridTextColumn Header="SL" Binding="{Binding Quantity}" />
+                        <DataGridTextColumn Header="Đơn giá" Binding="{Binding UnitPrice, StringFormat={}{0:N0}}" />
+                        <DataGridTextColumn Header="Thành tiền" Binding="{Binding Amount, StringFormat={}{0:N0}}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <TextBlock x:Name="TotalText"
+                           Grid.Row="6"
+                           Margin="0,12,0,12"
+                           HorizontalAlignment="Right"
+                           FontSize="16" FontWeight="SemiBold" />
+
+                <UniformGrid Grid.Row="7" Columns="2">
+                    <Button x:Name="SaveDraftButton"
+                            Content="LƯU NHÁP"
+                            Margin="0,0,4,0"
+                            Click="SaveDraftButton_Click" />
+                    <Button Content="PHIẾU MỚI"
+                            Margin="4,0,0,0"
+                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            Click="NewDraftButton_Click" />
+                </UniformGrid>
+            </Grid>
         </materialDesign:Card>
     </Grid>
 </UserControl>

@@ -1,19 +1,74 @@
 <UserControl x:Class="WarehouseManagement.UI.Views.Reports.ReportView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
-    <!--
-        Người phụ trách: Trần Thái Anh
-        Đây là màn hình tạm. Hãy thay toàn bộ nội dung bên trong UserControl bằng giao diện của bạn.
-        KHÔNG đổi x:Class và tên file, vì menu bên trái đã gọi sẵn class này.
-    -->
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             Loaded="UserControl_Loaded">
+    <!-- Người phụ trách: Trần Thái Anh -->
     <Grid Margin="24">
-        <materialDesign:Card Padding="24" VerticalAlignment="Top">
-            <StackPanel>
-                <TextBlock Text="Báo cáo" FontSize="24" FontWeight="SemiBold" />
-                <TextBlock Margin="0,8,0,0" Opacity="0.7" Text="Phụ trách: Trần Thái Anh" />
-                <TextBlock Margin="0,16,0,0" TextWrapping="Wrap" Text="Cần làm: Báo cáo Nhập - Xuất - Tồn theo khoảng thời gian, xuất Excel bằng ClosedXML." />
-            </StackPanel>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Báo cáo nhập – xuất – tồn"
+                   Margin="0,0,0,8"
+                   FontSize="24" FontWeight="SemiBold" />
+
+        <TextBlock x:Name="MessageText" Grid.Row="1" Margin="0,0,0,12" TextWrapping="Wrap" />
+
+        <materialDesign:Card Grid.Row="2" Padding="16">
+            <DockPanel>
+                <!-- Bộ lọc -->
+                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <DatePicker x:Name="FromDatePicker"
+                                Width="150"
+                                Margin="0,0,12,0"
+                                materialDesign:HintAssist.Hint="Từ ngày" />
+                    <DatePicker x:Name="ToDatePicker"
+                                Width="150"
+                                Margin="0,0,12,0"
+                                materialDesign:HintAssist.Hint="Đến ngày" />
+                    <TextBox x:Name="KeywordBox"
+                             Width="220"
+                             Margin="0,0,12,0"
+                             materialDesign:HintAssist.Hint="Lọc theo mã hoặc tên hàng"
+                             KeyDown="KeywordBox_KeyDown" />
+                    <Button Content="XEM BÁO CÁO"
+                            Margin="0,0,8,0"
+                            Click="ViewButton_Click" />
+                    <Button Content="XUẤT EXCEL"
+                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            Click="ExportButton_Click" />
+                </WrapPanel>
+
+                <TextBlock DockPanel.Dock="Top"
+                           Margin="0,0,0,8"
+                           Opacity="0.7"
+                           TextWrapping="Wrap"
+                           Text="Nhập: chỉ phiếu nhập đã xác nhận. Điều chỉnh: chênh lệch của phiếu kiểm kê đã chốt (âm là thiếu, dương là thừa). Tồn cuối kỳ = Tồn đầu kỳ + Nhập − Xuất + Điều chỉnh." />
+
+                <TextBlock x:Name="TotalText"
+                           DockPanel.Dock="Bottom"
+                           Margin="0,8,0,0"
+                           FontWeight="SemiBold" />
+
+                <DataGrid x:Name="ReportGrid"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Mã hàng" Binding="{Binding Code}" />
+                        <DataGridTextColumn Header="Tên hàng" Binding="{Binding Name}" Width="*" />
+                        <DataGridTextColumn Header="ĐVT" Binding="{Binding UnitName}" />
+                        <DataGridTextColumn Header="Tồn đầu kỳ" Binding="{Binding Opening, StringFormat={}{0:N0}}" />
+                        <DataGridTextColumn Header="Nhập" Binding="{Binding Imported, StringFormat={}{0:N0}}" />
+                        <DataGridTextColumn Header="Xuất" Binding="{Binding Exported, StringFormat={}{0:N0}}" />
+                        <DataGridTextColumn Header="Điều chỉnh" Binding="{Binding Adjusted, StringFormat={}{0:N0}}" />
+                        <DataGridTextColumn Header="Tồn cuối kỳ" Binding="{Binding Closing, StringFormat={}{0:N0}}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
         </materialDesign:Card>
     </Grid>
 </UserControl>

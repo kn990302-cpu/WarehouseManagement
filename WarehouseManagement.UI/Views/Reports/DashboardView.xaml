@@ -1,19 +1,101 @@
 <UserControl x:Class="WarehouseManagement.UI.Views.Reports.DashboardView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
-    <!--
-        Người phụ trách: Trần Thái Anh
-        Đây là màn hình tạm. Hãy thay toàn bộ nội dung bên trong UserControl bằng giao diện của bạn.
-        KHÔNG đổi x:Class và tên file, vì menu bên trái đã gọi sẵn class này.
-    -->
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             Loaded="UserControl_Loaded">
+    <!-- Người phụ trách: Trần Thái Anh -->
+    <UserControl.Resources>
+        <Style x:Key="StatValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="28" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,4,0,0" />
+        </Style>
+        <Style x:Key="StatLabel" TargetType="TextBlock">
+            <Setter Property="Opacity" Value="0.7" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+    </UserControl.Resources>
+
     <Grid Margin="24">
-        <materialDesign:Card Padding="24" VerticalAlignment="Top">
-            <StackPanel>
-                <TextBlock Text="Tổng quan" FontSize="24" FontWeight="SemiBold" />
-                <TextBlock Margin="0,8,0,0" Opacity="0.7" Text="Phụ trách: Trần Thái Anh" />
-                <TextBlock Margin="0,16,0,0" TextWrapping="Wrap" Text="Cần làm: Thống kê tổng quan: số mặt hàng, tổng tồn kho, số phiếu nhập/xuất trong tháng, danh sách hàng sắp hết." />
-            </StackPanel>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Margin="0,0,0,8">
+            <Button DockPanel.Dock="Right"
+                    Content="LÀM MỚI"
+                    Style="{StaticResource MaterialDesignOutlinedButton}"
+                    Click="ReloadButton_Click" />
+            <TextBlock Text="Tổng quan" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </DockPanel>
+
+        <TextBlock x:Name="MessageText" Grid.Row="1" Margin="0,0,0,8" TextWrapping="Wrap" />
+
+        <!-- ===== Các ô thống kê ===== -->
+        <UniformGrid Grid.Row="2" Columns="3" Margin="0,0,0,16">
+            <materialDesign:Card Padding="16" Margin="0,0,12,12">
+                <StackPanel>
+                    <TextBlock Text="Mặt hàng đang kinh doanh" Style="{StaticResource StatLabel}" />
+                    <TextBlock x:Name="ProductCountText" Style="{StaticResource StatValue}" />
+                </StackPanel>
+            </materialDesign:Card>
+            <materialDesign:Card Padding="16" Margin="0,0,12,12">
+                <StackPanel>
+                    <TextBlock Text="Tổng số lượng tồn" Style="{StaticResource StatLabel}" />
+                    <TextBlock x:Name="TotalStockText" Style="{StaticResource StatValue}" />
+                </StackPanel>
+            </materialDesign:Card>
+            <materialDesign:Card Padding="16" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Hàng dưới định mức tối thiểu" Style="{StaticResource StatLabel}" />
+                    <TextBlock x:Name="LowStockCountText" Style="{StaticResource StatValue}" Foreground="Firebrick" />
+                </StackPanel>
+            </materialDesign:Card>
+            <materialDesign:Card Padding="16" Margin="0,0,12,0">
+                <StackPanel>
+                    <TextBlock Text="Phiếu nhập đã xác nhận trong tháng" Style="{StaticResource StatLabel}" />
+                    <TextBlock x:Name="ImportCountText" Style="{StaticResource StatValue}" />
+                    <TextBlock x:Name="ImportAmountText" Style="{StaticResource StatLabel}" />
+                </StackPanel>
+            </materialDesign:Card>
+            <materialDesign:Card Padding="16" Margin="0,0,12,0">
+                <StackPanel>
+                    <TextBlock Text="Phiếu xuất trong tháng" Style="{StaticResource StatLabel}" />
+                    <TextBlock x:Name="ExportCountText" Style="{StaticResource StatValue}" />
+                </StackPanel>
+            </materialDesign:Card>
+            <materialDesign:Card Padding="16">
+                <StackPanel>
+                    <TextBlock Text="Phiếu kiểm kê chưa chốt" Style="{StaticResource StatLabel}" />
+                    <TextBlock x:Name="OpenStocktakeText" Style="{StaticResource StatValue}" />
+                </StackPanel>
+            </materialDesign:Card>
+        </UniformGrid>
+
+        <!-- ===== Hàng sắp hết ===== -->
+        <materialDesign:Card Grid.Row="3" Padding="16">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top"
+                           Text="Hàng có tồn ≤ định mức tối thiểu (cần nhập thêm)"
+                           Margin="0,0,0,8"
+                           FontSize="16" FontWeight="SemiBold" />
+                <DataGrid x:Name="LowStockGrid"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Mã hàng" Binding="{Binding Code}" />
+                        <DataGridTextColumn Header="Tên hàng" Binding="{Binding Name}" Width="*" />
+                        <DataGridTextColumn Header="ĐVT" Binding="{Binding UnitName}" />
+                        <DataGridTextColumn Header="Tồn hiện tại" Binding="{Binding Quantity}" />
+                        <DataGridTextColumn Header="Định mức tối thiểu" Binding="{Binding MinQuantity}" />
+                        <DataGridTextColumn Header="Cần nhập thêm" Binding="{Binding Missing}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
         </materialDesign:Card>
     </Grid>
 </UserControl>
