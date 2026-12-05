@@ -31,7 +31,8 @@ public sealed record StockReportRow(
 /// Tổng quan (quyền AppModule.Dashboard) và báo cáo nhập – xuất – tồn (quyền AppModule.Reports).
 /// Quy tắc số liệu:
 /// - Nhập: chỉ phiếu nhập ĐÃ XÁC NHẬN (IsConfirmed = true), tính theo ngày nhập trên phiếu.
-/// - Xuất: chỉ phiếu xuất ĐÃ XÁC NHẬN (IsConfirmed = true), tính theo ngày xuất trên phiếu.
+/// - Xuất: phiếu xuất (phần của Thành). Khi Thành bổ sung trạng thái xác nhận cho phiếu xuất,
+///   thêm điều kiện "đã xác nhận" vào hàm ExportQuery bên dưới.
 /// - Điều chỉnh: chênh lệch (thực tế - hệ thống) của phiếu kiểm kê ĐÃ CHỐT, tính theo ngày chốt.
 /// </summary>
 public class ReportService
@@ -241,11 +242,11 @@ public class ReportService
             .ToDictionary(x => x.ProductId, x => x.Quantity);
 
     /// <summary>
-    /// Phiếu xuất được tính vào báo cáo: chỉ phiếu đã xác nhận (đã thật sự trừ tồn kho).
-    /// Phiếu nháp chưa làm thay đổi tồn nên không tính, giống quy tắc của phiếu nhập.
+    /// Phiếu xuất được tính vào báo cáo. Hiện phiếu xuất chưa có trạng thái xác nhận (phần của Thành chưa ghép),
+    /// nên tạm tính tất cả. Khi Thành thêm cột IsConfirmed: đổi thành db.ExportReceipts.Where(r => r.IsConfirmed).
     /// </summary>
     private static IQueryable<ExportReceipt> ExportQuery(AppDbContext db) =>
-        db.ExportReceipts.AsNoTracking().Where(r => r.IsConfirmed);
+        db.ExportReceipts.AsNoTracking();
 
     private static SessionUser RequirePermission(AppModule module)
     {
