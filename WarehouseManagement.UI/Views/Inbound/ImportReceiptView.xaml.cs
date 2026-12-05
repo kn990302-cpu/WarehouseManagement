@@ -5,7 +5,6 @@ using System.Windows.Input;
 using System.Windows.Media;
 using WarehouseManagement.BLL.Common;
 using WarehouseManagement.BLL.Services;
-using WarehouseManagement.UI.Views.Catalog;
 
 namespace WarehouseManagement.UI.Views.Inbound;
 
@@ -244,16 +243,11 @@ public partial class ImportReceiptView : UserControl
     {
         Run(() =>
         {
-            // Cửa sổ chọn hàng dùng chung của phân hệ Danh mục (Thuận)
-            var picker = new ProductPickerWindow(PickerMode.Import) { Owner = Window.GetWindow(this) };
-            if (picker.ShowDialog() != true || picker.Result is not { } picked)
+            var picker = new ProductPickerWindow(_importService) { Owner = Window.GetWindow(this) };
+            if (picker.ShowDialog() != true || picker.SelectedLine is not { } line)
             {
                 return;
             }
-
-            var line = new ImportLineItem(
-                picked.Product.Id, picked.Product.Code, picked.Product.Name, picked.Product.UnitName,
-                picked.Quantity, picked.UnitPrice);
 
             if (_draftLines.Any(l => l.ProductId == line.ProductId))
             {

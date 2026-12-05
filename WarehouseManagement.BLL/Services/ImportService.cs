@@ -25,6 +25,12 @@ public sealed record ImportLineItem(
     public decimal Amount => Quantity * UnitPrice;
 }
 
+/// <summary>Một mặt hàng trong cửa sổ chọn hàng.</summary>
+public sealed record ProductPickItem(int Id, string Code, string Name, string UnitName, int Stock, decimal ImportPrice)
+{
+    public string Display => $"{Code} – {Name}   (tồn {Stock} {UnitName})";
+}
+
 /// <summary>Một lựa chọn trong ô chọn nhà cung cấp.</summary>
 public sealed record SupplierOption(int Id, string Code, string Name)
 {
@@ -113,6 +119,26 @@ public class ImportService
         return db.Suppliers.AsNoTracking()
             .OrderBy(s => s.Code)
             .Select(s => new SupplierOption(s.Id, s.Code, s.Name))
+            .ToList();
+    }
+
+    /// <summary>Hàng đang kinh doanh, dùng cho cửa sổ chọn hàng.</summary>
+    public List<ProductPickItem> GetActiveProducts(string? keyword = null)
+    {
+        RequirePermission();
+        using var db = DbContextProvider.Create();
+
+        var query = db.Products.AsNoTracking().Where(p => p.IsActive);
+
+        if (!string.IsNullOrWhiteSpace(keyword))
+        {
+            var k = keyword.Trim();
+            query = query.Where(p => p.Code.Contains(k) || p.Name.Contains(k));
+        }
+
+        return query
+            .OrderBy(p => p.Code)
+            .Select(p => new ProductPickItem(p.Id, p.Code, p.Name, p.Unit.Name, p.Quantity, p.ImportPrice))
             .ToList();
     }
 
